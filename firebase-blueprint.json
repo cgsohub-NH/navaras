@@ -1,0 +1,855 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Publicly controllable student or innovator profile (excludes private PII like email and phone).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "memberId": { "type": "string", "maxLength": 32 },
+        "college": { "type": "string", "maxLength": 150 },
+        "department": { "type": "string", "maxLength": 120 },
+        "branch": { "type": "string", "maxLength": 120 },
+        "courseName": { "type": "string", "maxLength": 120 },
+        "yearOfStudy": { "type": "string", "maxLength": 40 },
+        "currentSemester": { "type": "string", "maxLength": 40 },
+        "graduationYear": { "type": "string", "maxLength": 10 },
+        "photoDataUrl": { "type": "string", "maxLength": 20000 },
+        "verified": { "type": "boolean" },
+        "verifiedAt": { "type": "string", "format": "date-time" },
+        "bio": { "type": "string", "maxLength": 600 },
+        "skills": { "type": "array" },
+        "interests": { "type": "array" },
+        "github": { "type": "string", "maxLength": 240 },
+        "linkedin": { "type": "string", "maxLength": 240 },
+        "portfolio": { "type": "string", "maxLength": 240 },
+        "initials": { "type": "string", "maxLength": 4 },
+        "avatarColor": { "type": "string", "maxLength": 24 },
+        "xpTotal": { "type": "integer" },
+        "completedTasksCount": { "type": "integer" },
+        "answersCount": { "type": "integer" },
+        "isPublic": { "type": "boolean" },
+        "role": { "type": "string", "enum": ["student", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "isPublic", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document accessible strictly to the owning user or an admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "dateOfBirth": { "type": "string", "maxLength": 20 },
+        "gender": { "type": "string", "maxLength": 40 },
+        "enrollmentNumber": { "type": "string", "maxLength": 80 },
+        "termsAccepted": { "type": "boolean" },
+        "privacyAccepted": { "type": "boolean" },
+        "notificationsEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "notificationsEnabled", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted role registry document denoting platform administrators.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "Campus hackathon, workshop, seminar, webinar, or networking event.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "enum": ["Hackathons", "Workshops", "Seminars", "Webinars", "Coding Competitions", "Innovation Challenges", "Guest Lectures", "Networking Events"] },
+        "status": { "type": "string", "enum": ["upcoming", "ongoing", "past"] },
+        "date": { "type": "string", "maxLength": 60 },
+        "time": { "type": "string", "maxLength": 60 },
+        "venue": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2500 },
+        "bannerKey": { "type": "string", "maxLength": 80 },
+        "capacity": { "type": "integer" },
+        "registeredCount": { "type": "integer" },
+        "organizer": { "type": "string", "maxLength": 120 },
+        "featured": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "status", "date", "time", "venue", "description", "capacity", "registeredCount", "featured", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Registration": {
+      "title": "Registration",
+      "description": "Student event registration record keyed deterministically as eventId_userId.",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventTitle": { "type": "string", "maxLength": 160 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "maxLength": 120 },
+        "userDepartment": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["confirmed", "waitlisted", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventId", "eventTitle", "userId", "userName", "status", "createdAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Student innovation project showcased on NAVARAS.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "shortDescription": { "type": "string", "minLength": 10, "maxLength": 360 },
+        "problemStatement": { "type": "string", "maxLength": 2000 },
+        "proposedSolution": { "type": "string", "maxLength": 2500 },
+        "technologies": { "type": "array" },
+        "category": { "type": "string", "maxLength": 80 },
+        "teamMembers": { "type": "array" },
+        "leaderName": { "type": "string", "maxLength": 100 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "githubUrl": { "type": "string", "maxLength": 300 },
+        "demoUrl": { "type": "string", "maxLength": 300 },
+        "thumbnailKey": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "featured": { "type": "boolean" },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "ratingCount": { "type": "integer" },
+        "innovationSum": { "type": "integer" },
+        "feasibilitySum": { "type": "integer" },
+        "designSum": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "shortDescription", "category", "leaderName", "ownerId", "status", "featured", "likesCount", "commentsCount", "createdAt", "updatedAt"]
+    },
+    "ProjectLike": {
+      "title": "ProjectLike",
+      "description": "Subcollection tracking unique user likes on a project.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "ProjectComment": {
+      "title": "ProjectComment",
+      "description": "Feedback comment posted on a project.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "authorDepartment": { "type": "string", "maxLength": 100 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "repliesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorName", "text", "createdAt"]
+    },
+    "ProjectCommentReply": {
+      "title": "ProjectCommentReply",
+      "description": "Nested reply to a project comment.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "authorDepartment": { "type": "string", "maxLength": 100 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorName", "text", "createdAt"]
+    },
+    "ProjectRating": {
+      "title": "ProjectRating",
+      "description": "Per-user criteria rating (innovation, feasibility, design) on a 1-5 scale.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "innovation": { "type": "integer" },
+        "feasibility": { "type": "integer" },
+        "design": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "innovation", "feasibility", "design", "createdAt", "updatedAt"]
+    },
+    "SavedProject": {
+      "title": "SavedProject",
+      "description": "Bookmark linking a student to a saved project.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "projectId", "createdAt"]
+    },
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "Public directory entry for faculty coordinators, founders, and team leads.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "designation": { "type": "string", "maxLength": 120 },
+        "group": { "type": "string", "enum": ["Faculty Coordinators", "Founders", "Core Team", "Technical Team", "Creative Team", "Event Management Team", "Marketing Team", "Student Coordinators"] },
+        "department": { "type": "string", "maxLength": 120 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "linkedin": { "type": "string", "maxLength": 240 },
+        "github": { "type": "string", "maxLength": 240 },
+        "initials": { "type": "string", "maxLength": 4 },
+        "order": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "designation", "group", "department", "order", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Official campus community announcement published by admins.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "content": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "category": { "type": "string", "maxLength": 60 },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "category", "authorName", "authorId", "pinned", "createdAt"]
+    },
+    "DiscussionPost": {
+      "title": "DiscussionPost",
+      "description": "Community innovation discussion thread.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "body": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "topic": { "type": "string", "maxLength": 60 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "authorDepartment": { "type": "string", "maxLength": 100 },
+        "repliesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "topic", "authorId", "authorName", "repliesCount", "createdAt"]
+    },
+    "DiscussionReply": {
+      "title": "DiscussionReply",
+      "description": "Reply inside a community discussion thread.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "text", "createdAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Student testimonial featured on the homepage.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "department": { "type": "string", "maxLength": 120 },
+        "year": { "type": "string", "maxLength": 40 },
+        "role": { "type": "string", "maxLength": 100 },
+        "quote": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "initials": { "type": "string", "maxLength": 4 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "department", "quote", "createdAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Inquiry submitted via Contact Us page, readable strictly by admins.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 200 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 2500 },
+        "status": { "type": "string", "enum": ["new", "reviewed", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "status", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Per-user notification item.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "type": { "type": "string", "enum": ["event", "project", "community", "system"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "type", "read", "createdAt"]
+    },
+    "ConnectionRequest": {
+      "title": "ConnectionRequest",
+      "description": "Peer-to-peer innovation networking connection request.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromName": { "type": "string", "maxLength": 120 },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toName": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "fromName", "toUid", "toName", "status", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Editable platform KPI counters, contact info, and seeding sentinel.",
+      "type": "object",
+      "properties": {
+        "totalMembers": { "type": "integer" },
+        "innovativeProjects": { "type": "integer" },
+        "eventsOrganized": { "type": "integer" },
+        "studentCollaborations": { "type": "integer" },
+        "officialEmail": { "type": "string", "maxLength": 200 },
+        "campusAddress": { "type": "string", "maxLength": 300 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "introVideoUrl": { "type": "string", "maxLength": 300 },
+        "githubUrl": { "type": "string", "maxLength": 300 },
+        "linkedinUrl": { "type": "string", "maxLength": 300 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "youtubeUrl": { "type": "string", "maxLength": 300 },
+        "seeded": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["updatedAt", "updatedBy"]
+    },
+    "Opportunity": {
+      "title": "Opportunity",
+      "description": "Campus-shared internship, hackathon, scholarship, workshop, grant, or research opportunity.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "organization": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["Internship", "Hackathon", "Scholarship", "Workshop", "Grant", "Research"] },
+        "mode": { "type": "string", "enum": ["Remote", "On-Campus", "Hybrid"] },
+        "deadline": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "location": { "type": "string", "maxLength": 120 },
+        "stipendOrPrize": { "type": "string", "maxLength": 80 },
+        "applyUrl": { "type": "string", "maxLength": 300 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "submittedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submitterName": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "organization", "category", "mode", "deadline", "applyUrl", "description", "submittedBy", "submitterName", "status", "featured", "createdAt", "updatedAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Ask Seniors Q&A question posted by a verified student.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 4, "maxLength": 180 },
+        "body": { "type": "string", "minLength": 10, "maxLength": 2500 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "authorDepartment": { "type": "string", "maxLength": 100 },
+        "resolved": { "type": "boolean" },
+        "pinned": { "type": "boolean" },
+        "answersCount": { "type": "integer" },
+        "upvotesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "category", "authorId", "authorName", "resolved", "pinned", "answersCount", "upvotesCount", "createdAt", "updatedAt"]
+    },
+    "QuestionAnswer": {
+      "title": "QuestionAnswer",
+      "description": "Answer under an Ask Seniors question.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "authorDepartment": { "type": "string", "maxLength": 100 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 2000 },
+        "isAccepted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "body", "isAccepted", "createdAt"]
+    },
+    "QuestionUpvote": {
+      "title": "QuestionUpvote",
+      "description": "Per-user upvote marker on a question.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Personal student task with bounded JSON subtasks and XP reward.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "status": { "type": "string", "enum": ["todo", "in_progress", "done"] },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "xpReward": { "type": "integer" },
+        "xpAwarded": { "type": "boolean" },
+        "subtasksJson": { "type": "string", "maxLength": 3000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "priority", "status", "xpReward", "xpAwarded", "createdAt", "updatedAt"]
+    },
+    "Skill": {
+      "title": "Skill",
+      "description": "Personal skill tracking entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "type": "string", "enum": ["Frontend", "Backend", "AI & ML", "Hardware & IoT", "Design", "Cybersecurity", "Leadership", "Other"] },
+        "status": { "type": "string", "enum": ["learning", "mastered"] },
+        "progress": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "category", "status", "progress", "createdAt", "updatedAt"]
+    },
+    "Meeting": {
+      "title": "Meeting",
+      "description": "Campus club or cohort meeting with attendance tracking.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "date": { "type": "string", "maxLength": 60 },
+        "time": { "type": "string", "maxLength": 60 },
+        "location": { "type": "string", "maxLength": 160 },
+        "agenda": { "type": "string", "maxLength": 2000 },
+        "meetingLink": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["scheduled", "completed", "cancelled"] },
+        "attendeeCount": { "type": "integer" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "date", "time", "location", "agenda", "status", "attendeeCount", "createdBy", "createdAt", "updatedAt"]
+    },
+    "MeetingAttendance": {
+      "title": "MeetingAttendance",
+      "description": "Per-member attendance record under a meeting.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["present", "rsvp"] },
+        "checkedInAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "status", "checkedInAt"]
+    },
+    "AllowedEmail": {
+      "title": "AllowedEmail",
+      "description": "Admin-managed campus email whitelist for onboarding access control.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "note": { "type": "string", "maxLength": 200 },
+        "roleTag": { "type": "string", "maxLength": 60 },
+        "addedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "addedBy", "createdAt"]
+    },
+    "EnrollmentRegistry": {
+      "title": "EnrollmentRegistry",
+      "description": "Normalized enrollment number claim ensuring no duplicate student registrations.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "Branch": {
+      "title": "Branch",
+      "description": "Admin-managed academic department / branch option.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "shortCode": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "active": { "type": "boolean" },
+        "order": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "shortCode", "active", "order", "createdAt"]
+    },
+    "Idea": {
+      "title": "Idea",
+      "description": "Student-submitted innovation idea undergoing review and public showcase.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "problemStatement": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "proposedSolution": { "type": "string", "minLength": 10, "maxLength": 2500 },
+        "description": { "type": "string", "maxLength": 3500 },
+        "uniqueness": { "type": "string", "maxLength": 1500 },
+        "expectedImpact": { "type": "string", "maxLength": 1500 },
+        "technologies": { "type": "array" },
+        "imageDataUrl": { "type": "string", "maxLength": 45000 },
+        "documentName": { "type": "string", "maxLength": 160 },
+        "documentUrl": { "type": "string", "maxLength": 300 },
+        "teamType": { "type": "string", "enum": ["individual", "team"] },
+        "teamMembers": { "type": "array" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "maxLength": 100 },
+        "ownerMemberId": { "type": "string", "maxLength": 32 },
+        "ownerBranch": { "type": "string", "maxLength": 120 },
+        "ownerYear": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["submitted", "under_review", "approved", "rejected", "in_development", "completed"] },
+        "featured": { "type": "boolean" },
+        "mostInnovative": { "type": "boolean" },
+        "adminFeedback": { "type": "string", "maxLength": 1200 },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "collaborationsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "problemStatement", "proposedSolution", "teamType", "ownerId", "ownerName", "status", "featured", "mostInnovative", "likesCount", "commentsCount", "collaborationsCount", "createdAt", "updatedAt"]
+    },
+    "IdeaLike": {
+      "title": "IdeaLike",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "IdeaComment": {
+      "title": "IdeaComment",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "authorBranch": { "type": "string", "maxLength": 120 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorName", "text", "createdAt"]
+    },
+    "IdeaCollaboration": {
+      "title": "IdeaCollaboration",
+      "type": "object",
+      "properties": {
+        "ideaId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "maxLength": 100 },
+        "userBranch": { "type": "string", "maxLength": 120 },
+        "userYear": { "type": "string", "maxLength": 40 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "skillsOffered": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ideaId", "userId", "userName", "message", "status", "createdAt"]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Official Top 5 leaderboard achievement certificate publicly verifiable by exact ID.",
+      "type": "object",
+      "properties": {
+        "certId": { "type": "string", "minLength": 4, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "snapshotId": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "memberId": { "type": "string", "maxLength": 32 },
+        "branch": { "type": "string", "maxLength": 120 },
+        "college": { "type": "string", "maxLength": 150 },
+        "rank": { "type": "integer" },
+        "rankTitle": { "type": "string", "maxLength": 100 },
+        "points": { "type": "integer" },
+        "periodType": { "type": "string", "enum": ["monthly", "semester", "annual", "overall"] },
+        "periodLabel": { "type": "string", "maxLength": 80 },
+        "issuedDateLabel": { "type": "string", "maxLength": 40 },
+        "issuedByUid": { "type": "string", "maxLength": 128 },
+        "issuedByName": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["issued", "revoked"] },
+        "revokedReason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["certId", "snapshotId", "studentUid", "studentName", "rank", "rankTitle", "points", "periodType", "periodLabel", "issuedDateLabel", "issuedByUid", "issuedByName", "status", "createdAt", "updatedAt"]
+    },
+    "LeaderboardSnapshot": {
+      "title": "LeaderboardSnapshot",
+      "description": "Immutable Top 5 leaderboard snapshot frozen at certificate issuance.",
+      "type": "object",
+      "properties": {
+        "snapshotId": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "periodType": { "type": "string", "enum": ["monthly", "semester", "annual", "overall"] },
+        "periodLabel": { "type": "string", "maxLength": 80 },
+        "entriesJson": { "type": "string", "maxLength": 8000 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["snapshotId", "periodType", "periodLabel", "entriesJson", "createdByUid", "createdByName", "createdAt"]
+    },
+    "XPTransaction": {
+      "title": "XPTransaction",
+      "description": "Admin-verified XP ledger entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "maxLength": 100 },
+        "amount": { "type": "integer" },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 240 },
+        "category": { "type": "string", "enum": ["event", "project", "idea", "mentorship", "leadership", "adjustment"] },
+        "periodType": { "type": "string", "enum": ["monthly", "semester", "annual", "overall"] },
+        "awardedByUid": { "type": "string", "maxLength": 128 },
+        "awardedByName": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "amount", "reason", "category", "periodType", "awardedByUid", "awardedByName", "createdAt"]
+    },
+    "StudentStory": {
+      "title": "StudentStory",
+      "description": "Admin-controlled Student Voices story published to the homepage.",
+      "type": "object",
+      "properties": {
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "branch": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "academicYear": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "story": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "avatarDataUrl": { "type": "string", "maxLength": 20000 },
+        "achievement": { "type": "string", "maxLength": 200 },
+        "initials": { "type": "string", "maxLength": 4 },
+        "collegeName": { "type": "string", "maxLength": 140 },
+        "designation": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "enum": ["featured", "stories", "innovators", "builders", "achievements"], "maxLength": 32 },
+        "about": { "type": "string", "maxLength": 1200 },
+        "skills": { "type": "array", "description": "Up to 12 concise skill labels (max 40 chars each)." },
+        "projects": { "type": "array", "description": "Up to 8 student projects/innovations (max 140 chars each)." },
+        "awards": { "type": "array", "description": "Up to 8 achievements/awards (max 140 chars each)." },
+        "linkedUserUid": { "type": "string", "maxLength": 128 },
+        "memberStatus": { "type": "string", "maxLength": 60 },
+        "verified": { "type": "boolean" },
+        "githubUrl": { "type": "string", "maxLength": 240 },
+        "linkedinUrl": { "type": "string", "maxLength": 240 },
+        "portfolioUrl": { "type": "string", "maxLength": 240 },
+        "instagramUrl": { "type": "string", "maxLength": 240 },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "displayOrder": { "type": "integer" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentName", "branch", "academicYear", "story", "published", "featured", "displayOrder", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin audit log entry.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "entityType": { "type": "string", "enum": ["user", "branch", "idea", "certificate", "xp", "story", "snapshot", "system"] },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "entityType", "entityId", "summary", "actorUid", "actorName", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Publicly opt-in student profiles with zero PII."
+    },
+    "/users/{userId}/private/{infoId}": {
+      "schema": { "$ref": "UserPrivateInfo" },
+      "description": "Private PII subcollection accessible only to owner or admin."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "AdminRecord" },
+      "description": "Trusted administrator lookup registry."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "Event" },
+      "description": "Campus events catalog."
+    },
+    "/registrations/{regId}": {
+      "schema": { "$ref": "Registration" },
+      "description": "Event registrations scoped to owner or admin."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "Project" },
+      "description": "Student innovation project showcase."
+    },
+    "/projects/{projectId}/likes/{userId}": {
+      "schema": { "$ref": "ProjectLike" },
+      "description": "Per-user project likes."
+    },
+    "/projects/{projectId}/comments/{commentId}": {
+      "schema": { "$ref": "ProjectComment" },
+      "description": "Project comments."
+    },
+    "/projects/{projectId}/comments/{commentId}/replies/{replyId}": {
+      "schema": { "$ref": "ProjectCommentReply" },
+      "description": "Replies under a project comment."
+    },
+    "/projects/{projectId}/ratings/{userId}": {
+      "schema": { "$ref": "ProjectRating" },
+      "description": "Per-user criteria ratings for innovation, feasibility, and design."
+    },
+    "/saved_projects/{docId}": {
+      "schema": { "$ref": "SavedProject" },
+      "description": "Bookmarked projects owned by users."
+    },
+    "/team/{memberId}": {
+      "schema": { "$ref": "TeamMember" },
+      "description": "NAVARAS team members and faculty coordinators."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "Announcement" },
+      "description": "Official community announcements."
+    },
+    "/discussions/{postId}": {
+      "schema": { "$ref": "DiscussionPost" },
+      "description": "Community innovation discussion threads."
+    },
+    "/discussions/{postId}/replies/{replyId}": {
+      "schema": { "$ref": "DiscussionReply" },
+      "description": "Replies to discussion threads."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "Testimonial" },
+      "description": "Student testimonials."
+    },
+    "/contact_messages/{messageId}": {
+      "schema": { "$ref": "ContactMessage" },
+      "description": "Contact form submissions readable only by admins."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "Notification" },
+      "description": "Personal notifications."
+    },
+    "/connection_requests/{docId}": {
+      "schema": { "$ref": "ConnectionRequest" },
+      "description": "Member-to-member connection requests."
+    },
+    "/site_settings/{settingId}": {
+      "schema": { "$ref": "SiteSettings" },
+      "description": "Editable statistics and campus settings."
+    },
+    "/opportunities/{opportunityId}": {
+      "schema": { "$ref": "Opportunity" },
+      "description": "Campus opportunities board."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "Question" },
+      "description": "Ask Seniors Q&A threads."
+    },
+    "/questions/{questionId}/answers/{answerId}": {
+      "schema": { "$ref": "QuestionAnswer" },
+      "description": "Answers under Ask Seniors questions."
+    },
+    "/questions/{questionId}/upvotes/{userId}": {
+      "schema": { "$ref": "QuestionUpvote" },
+      "description": "Per-user upvotes on questions."
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "Task" },
+      "description": "Personal student task records with XP rewards."
+    },
+    "/skills/{skillId}": {
+      "schema": { "$ref": "Skill" },
+      "description": "Personal skill tracking items."
+    },
+    "/meetings/{meetingId}": {
+      "schema": { "$ref": "Meeting" },
+      "description": "Campus innovation meetings."
+    },
+    "/meetings/{meetingId}/attendance/{userId}": {
+      "schema": { "$ref": "MeetingAttendance" },
+      "description": "Per-member attendance records for meetings."
+    },
+    "/allowed_emails/{docId}": {
+      "schema": { "$ref": "AllowedEmail" },
+      "description": "Admin-only email allowlist records."
+    },
+    "/enrollment_registry/{key}": {
+      "schema": { "$ref": "EnrollmentRegistry" },
+      "description": "Unique enrollment number claim registry."
+    },
+    "/branches/{branchId}": {
+      "schema": { "$ref": "Branch" },
+      "description": "Admin-managed academic branches."
+    },
+    "/ideas/{ideaId}": {
+      "schema": { "$ref": "Idea" },
+      "description": "Student innovation ideas with moderation status."
+    },
+    "/ideas/{ideaId}/likes/{userId}": {
+      "schema": { "$ref": "IdeaLike" },
+      "description": "Per-user likes on ideas."
+    },
+    "/ideas/{ideaId}/comments/{commentId}": {
+      "schema": { "$ref": "IdeaComment" },
+      "description": "Comments on ideas."
+    },
+    "/ideas/{ideaId}/collaborations/{reqId}": {
+      "schema": { "$ref": "IdeaCollaboration" },
+      "description": "Collaboration requests on ideas."
+    },
+    "/certificates/{certId}": {
+      "schema": { "$ref": "Certificate" },
+      "description": "Official Top 5 leaderboard certificates."
+    },
+    "/leaderboard_snapshots/{snapshotId}": {
+      "schema": { "$ref": "LeaderboardSnapshot" },
+      "description": "Immutable Top 5 leaderboard snapshots."
+    },
+    "/xp_transactions/{txId}": {
+      "schema": { "$ref": "XPTransaction" },
+      "description": "Verified admin-awarded XP transactions."
+    },
+    "/student_stories/{storyId}": {
+      "schema": { "$ref": "StudentStory" },
+      "description": "Admin-controlled Student Voices stories."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "AuditLog" },
+      "description": "Immutable administrative audit logs."
+    }
+  }
+}

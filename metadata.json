@@ -1,0 +1,6 @@
+{
+  "name": "NAVARAS – Campus Innovators",
+  "description": "Where ideas become innovation. A campus innovation community for students, builders, designers, researchers, and entrepreneurs to collaborate, showcase projects, and join events.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

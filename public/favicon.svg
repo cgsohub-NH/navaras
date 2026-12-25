@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="ring" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF9933"/>
+      <stop offset="50%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#138808"/>
+    </linearGradient>
+    <linearGradient id="slash" x1="36" y1="18" x2="46" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF9933"/>
+      <stop offset="52%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#22C55E"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="#080B16"/>
+  <rect x="2.2" y="2.2" width="59.6" height="59.6" rx="15.8" stroke="url(#ring)" stroke-width="2.6"/>
+  <circle cx="32" cy="32" r="23" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1.5"/>
+  <path d="M18.5 45.5V18.5L36 45.5V18.5" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M45.5 18.5L36 45.5" stroke="url(#slash)" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="45.5" cy="18.5" r="4.2" fill="#FF9933"/>
+  <circle cx="45.5" cy="18.5" r="1.6" fill="#080B16"/>
+</svg>
